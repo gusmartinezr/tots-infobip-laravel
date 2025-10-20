@@ -95,4 +95,22 @@ class TotsInfobipService
             $this->sender = $this->config['sender'];
         }
     }
+
+    public function getBalanceValue(): float
+    {
+        $base = rtrim($this->baseUrl, '/');
+        $key  = $this->apiKey;
+
+        $response = $this->guzzle->get($base . '/account/1/balance', [
+            'headers' => [
+                'Authorization' => 'App ' . $key,
+                'Accept'        => 'application/json',
+            ]
+        ]);
+        if ($response->getStatusCode() !== 200) {
+            return 0.0;
+        }
+        $json = json_decode($response->getBody()->getContents(), true) ?? [];
+        return (float)($json['balance'] ?? 0.0);
+    }
 }
